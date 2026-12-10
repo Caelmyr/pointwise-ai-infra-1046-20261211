@@ -3,7 +3,7 @@ from collections.abc import Iterable
 from sqlite3 import Connection
 
 from .contracts import CheckSample, Round, SCORE_MAX, SCORE_MIN, label, score
-from .encoding import RoundTable, encode, nominal, probe
+from .encoding import RoundTable, bounds, encode, nominal, probe
 
 
 class Codebooks:
@@ -26,6 +26,12 @@ class Codebooks:
 
     def estimate(self, round_name: str, code: int) -> int:
         return nominal(self.get(round_name), code)
+
+    def decode(self, round_name: str, code: int) -> dict:
+        """Return the full native-score range that could have produced a code."""
+        book = self.get(round_name)
+        low, high = bounds(book, book.accepts(code))
+        return {"round": round_name, "code": code, "score_low": low, "score_high": high}
 
     def histogram(self, round_name: str, scores: Iterable[int]) -> dict[int, int]:
         book = self.get(round_name)

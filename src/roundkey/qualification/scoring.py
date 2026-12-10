@@ -1,8 +1,10 @@
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 
 from ..catalog.contracts import Candidate
+from ..codebook.contracts import Round, SCORE_MAX, SCORE_MIN
+from ..codebook.encoding import bounds
 from ..telemetry.contracts import Reading
-from .contracts import Assessment
+from .contracts import Assessment, Diagnosis
 
 
 PRIMARY = "base"
@@ -33,6 +35,53 @@ def nominal_assess(
             result.append(decision(candidate, floor, None, "missing"))
         else:
             result.append(decision(candidate, floor, estimate(primary.round_name, primary.code), PRIMARY))
+    return tuple(result)
+
+
+def band_status(low: int, high: int, floor: int) -> str:
+    """Decide against an inclusive floor using the full possible-score band."""
+    if low >= floor:
+        return "admit"
+    if high < floor:
+        return "exclude"
+    return "review"
+
+
+def range_diagnose(
+    candidates: Iterable[Candidate], readings: Sequence[Reading], floor: int,
+    lookup: Callable[[str], Round],
+) -> tuple[Diagnosis, ...]:
+    """Diagnose each candidate from every registered reading of its live fingerprint.
+
+    Only readings whose vector matches the current candidate fingerprint count;
+    captures of stale fingerprints stay in the journal but cannot diagnose it.
+    Each quantized code decodes to a native-score band; intersecting the bands
+    keeps every score still consistent with the whole evidence set.
+    """
+    by_fingerprint: dict[tuple[str, str], list[Reading]] = {}
+    for reading in readings:
+        by_fingerprint.setdefault((reading.item, reading.vector), []).append(reading)
+    result = []
+    for candidate in candidates:
+        evidence = sorted(by_fingerprint.get((candidate.item, candidate.vector), ()),
+                          key=lambda row: row.round_name)
+        if not evidence:
+            result.append(Diagnosis(candidate.item, candidate.vector, "review",
+                                    None, None, "missing", ()))
+            continue
+        low, high, contradictory = SCORE_MIN, SCORE_MAX, False
+        for reading in evidence:
+            band_low, band_high = bounds(lookup(reading.round_name), reading.code)
+            if band_high < low or band_low > high:
+                contradictory = True
+            low, high = max(low, band_low), min(high, band_high)
+        if contradictory:
+            status, low, high = "review", None, None
+        else:
+            status = band_status(low, high, floor)
+        source = "conflicting" if contradictory else ",".join(row.round_name for row in evidence)
+        result.append(Diagnosis(candidate.item, candidate.vector, status, low, high, source,
+                                tuple(row.record() for row in evidence)))
     return tuple(result)
 
 

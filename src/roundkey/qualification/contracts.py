@@ -29,6 +29,29 @@ class Assessment:
 
 
 @dataclass(frozen=True)
+class Diagnosis:
+    """Range-based verdict over every valid reading of a live fingerprint."""
+    item: str
+    vector: str
+    status: str  # admit | exclude | review
+    score_low: int | None
+    score_high: int | None
+    source: str
+    evidence: tuple[dict, ...]
+
+    def record(self) -> dict:
+        return {
+            "item": self.item,
+            "vector": self.vector,
+            "status": self.status,
+            "score_low": self.score_low,
+            "score_high": self.score_high,
+            "source": self.source,
+            "evidence": list(self.evidence),
+        }
+
+
+@dataclass(frozen=True)
 class Report:
     view: View
     mode: str

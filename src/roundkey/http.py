@@ -15,6 +15,7 @@ BUSINESS = {
 SWEEPS = {
     "/sweep/setup": "sweep_setup", "/sweep/program": "sweep_program",
     "/sweep/capture": "sweep_capture", "/sweep/preview": "sweep_preview",
+    "/sweep/recommend": "sweep_recommend",
     "/sweep/status": "sweep_status", "/sweep/finish": "sweep_finish",
     "/sweep/deliver": "sweep_deliver", "/sweep/export": "sweep_export",
 }

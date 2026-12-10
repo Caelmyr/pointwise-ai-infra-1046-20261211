@@ -19,9 +19,21 @@ def encode(book: Round, native_score: int) -> int:
     return min(book.max_code, max(0, raw))
 
 
+def bounds(book: Round, code: int) -> tuple[int, int]:
+    """Inverse of ``encode``: every native score in [low, high] maps to ``code``.
+
+    The quantizer only stores the code, so the original integer score is a range.
+    Endpoint codes are clipped to the valid score domain [0, 100].
+    """
+    code = book.accepts(code)
+    low = max(SCORE_MIN, code * book.width - book.shift)
+    high = min(SCORE_MAX, (code + 1) * book.width - book.shift - 1)
+    return low, high
+
+
 def nominal(book: Round, code: int) -> int:
-    position = book.accepts(code) * book.width - book.shift
-    return min(SCORE_MAX, max(SCORE_MIN, position))
+    low, _ = bounds(book, code)
+    return min(SCORE_MAX, max(SCORE_MIN, low))
 
 
 class RoundTable:

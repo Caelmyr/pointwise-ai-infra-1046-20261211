@@ -57,7 +57,7 @@ def parser() -> argparse.ArgumentParser:
     sweep = sub.add_parser("sweep", help="Program, collect and deliver a device sweep")
     operations = sweep.add_subparsers(dest="operation", required=True)
     operations.add_parser("setup").add_argument("file", type=Path)
-    for name in ("preview", "program", "capture", "status", "finish", "deliver", "export"):
+    for name in ("preview", "program", "capture", "status", "finish", "deliver", "export", "recommend"):
         operation = operations.add_parser(name)
         operation.add_argument("device")
         if name != "preview":
@@ -160,6 +160,8 @@ def sweep_command(gateway: Gateway, args: argparse.Namespace) -> dict:
     if args.operation == "preview":
         return gateway.sweep_preview(args.device)
     coordinates = (args.device, args.window)
+    if args.operation == "recommend":
+        return gateway.sweep_recommend(*coordinates)
     if args.operation == "program":
         return gateway.sweep_program(*coordinates, args.profile)
     if args.operation == "capture":

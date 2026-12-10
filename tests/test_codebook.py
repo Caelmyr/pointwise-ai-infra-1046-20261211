@@ -59,6 +59,25 @@ class TestCodebook(unittest.TestCase):
         with self.assertRaises(LookupError):
             self.books.estimate("missing", 2)
 
+    def test_decode_returns_full_native_band_and_saturates_endpoints(self):
+        self.assertEqual(self.books.decode("base", 7),
+                         {"round": "base", "code": 7, "score_low": 70, "score_high": 79})
+        self.assertEqual(self.books.decode("left", 7),
+                         {"round": "left", "code": 7, "score_low": 75, "score_high": 84})
+        self.assertEqual(self.books.decode("left", 6),
+                         {"round": "left", "code": 6, "score_low": 65, "score_high": 74})
+        self.assertEqual(self.books.decode("base", 0),
+                         {"round": "base", "code": 0, "score_low": 0, "score_high": 9})
+        probe78 = {"round": "probe78", "width": 10, "shift": -8, "max_code": 7}
+        self.books.register(probe78)
+        self.assertEqual(self.books.decode("probe78", 6),
+                         {"round": "probe78", "code": 6, "score_low": 68, "score_high": 77})
+        # every score inside the band re-encodes to the same code
+        for score in range(68, 78):
+            self.assertEqual(self.books.encode("probe78", score), 6)
+        with self.assertRaises(ValueError):
+            self.books.decode("left", 8)
+
     def test_capture_reports_every_mismatch(self):
         report = self.books.compare_captures({
             "left": [{"native": 74, "observed": 7}, {"native": 75, "observed": 7}],

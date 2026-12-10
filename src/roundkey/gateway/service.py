@@ -145,6 +145,10 @@ class Gateway:
         with self.db.atomic(write=False):
             return self.sweeps.preview(device)
 
+    def sweep_recommend(self, device: str, window: str) -> dict:
+        with self.db.atomic(write=False):
+            return self.sweeps.recommend(device, window)
+
     def sweep_status(self, device: str, window: str) -> dict:
         with self.db.atomic(write=False):
             return self.sweeps.status(device, window)

@@ -2,8 +2,8 @@ from ..catalog.contracts import Release
 from ..catalog.service import Catalog
 from ..codebook.service import Codebooks
 from ..telemetry.service import Telemetry
-from .contracts import Report, View
-from .scoring import exact_assess, item_changes, match_primary, nominal_assess, transitions
+from .contracts import Diagnosis, Report, View
+from .scoring import exact_assess, item_changes, match_primary, nominal_assess, range_diagnose, transitions
 
 
 class Qualification:
@@ -14,6 +14,17 @@ class Qualification:
 
     def evaluate(self, view: View) -> Report:
         return self._evaluate(self.catalog.load(view.release), view)
+
+    def diagnose(self, release: str, query: str, floor: int) -> tuple[Diagnosis, ...]:
+        """Range-based compact diagnosis using all registered live-fingerprint readings."""
+        staged = self.catalog.load(release)
+        rows = staged.queries.get(query)
+        if rows is None:
+            raise LookupError(f"query {query} absent from {release}")
+        if staged.mode != "compact":
+            raise ValueError("range diagnosis is only defined for compact releases")
+        readings = self.telemetry.rows(release, query)
+        return range_diagnose(rows, readings, floor, self.books.get)
 
     def _evaluate(self, release: Release, view: View) -> Report:
         rows = release.queries.get(view.query)

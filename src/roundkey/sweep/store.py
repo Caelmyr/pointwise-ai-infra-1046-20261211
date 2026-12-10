@@ -50,6 +50,12 @@ class SweepStore:
                               (device, window)).fetchone()
         return Run(device, window, row[0], bool(row[1])) if row else None
 
+    def runs(self, device: str) -> tuple[Run, ...]:
+        rows = self.db.execute(
+            "SELECT window, profile, closed FROM sweep_run WHERE device=? ORDER BY window", (device,)
+        )
+        return tuple(Run(device, window, profile, bool(closed)) for window, profile, closed in rows)
+
     def program(self, device: str, window: str, profile: str) -> Run:
         self.db.execute("INSERT INTO sweep_run VALUES (?, ?, ?, 0)", (device, window, profile))
         self.db.execute("UPDATE sweep_device SET live_profile=? WHERE name=?", (profile, device))
