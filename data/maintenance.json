@@ -1,0 +1,22 @@
+{
+  "tenant": "semantic", "floor": 75, "pool": 12, "next_tenant": 6,
+  "releases": [
+    {"name": "native-a", "mode": "exact", "blocks": 12, "queries": {
+      "q-route": [{"item":"amber","vector":"a1","score":83},{"item":"birch","vector":"b1","score":74},{"item":"cedar","vector":"c0","score":77},{"item":"dune","vector":"d1","score":78}],
+      "q-easy": [{"item":"amber","vector":"a1","score":83},{"item":"birch","vector":"b0","score":29}]
+    }},
+    {"name": "micro-b", "mode": "compact", "blocks": 5, "queries": {
+      "q-route": [{"item":"amber","vector":"a2"},{"item":"birch","vector":"b2"},{"item":"cedar","vector":"c2"},{"item":"dune","vector":"d2"},{"item":"oak","vector":"o2"}],
+      "q-easy": [{"item":"amber","vector":"a2"},{"item":"birch","vector":"b2"}]
+    }}
+  ],
+  "books": [{"round":"base","width":10,"shift":0,"max_code":7},{"round":"left","width":10,"shift":-5,"max_code":7}],
+  "readings": [
+    ["micro-b","q-route","amber","a2","base",7],["micro-b","q-route","amber","a2","left",7],
+    ["micro-b","q-route","birch","b2","base",7],["micro-b","q-route","birch","b2","left",6],
+    ["micro-b","q-route","cedar","c2","base",7],["micro-b","q-route","cedar","c0","left",7],
+    ["micro-b","q-route","dune","d2","base",7],["micro-b","q-route","dune","d2","left",7],
+    ["micro-b","q-route","oak","o2","base",7],["micro-b","q-route","oak","o2","left",7],
+    ["micro-b","q-easy","amber","a2","base",7],["micro-b","q-easy","birch","b2","base",3]
+  ]
+}

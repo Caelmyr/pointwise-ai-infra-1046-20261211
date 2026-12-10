@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "21360:21360"
+    volumes:
+      - roundkey-state:/state
+volumes:
+  roundkey-state:

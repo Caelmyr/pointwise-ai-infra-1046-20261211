@@ -1,0 +1,12 @@
+{
+  "device":"collector-1",
+  "windows":["night-01","night-02"],
+  "profiles":[
+    {"round":"probe75","width":10,"shift":-5,"max_code":7},
+    {"round":"probe78","width":10,"shift":-8,"max_code":7}
+  ],
+  "targets":[
+    {"label":"fast-gate","release":"micro-b","query":"q-route","item":"cedar","vector":"c2","floor":75},
+    {"label":"clean-drain","release":"micro-b","query":"q-easy","item":"amber","vector":"a2","floor":78}
+  ]
+}
